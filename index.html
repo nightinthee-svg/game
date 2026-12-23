@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Shadow Veil: Dark Forest Royale — Step 2</title>
+<title>Shadow Veil: Dark Forest Royale — Step 3</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
@@ -20,49 +20,46 @@
     pointer-events: none; gap: 12px; z-index: 10;
   }
   .panel {
-    background: rgba(12, 16, 24, 0.78);
-    border: 1px solid rgba(155, 175, 215, 0.22);
+    background: rgba(12, 16, 24, 0.8);
+    border: 1px solid rgba(155, 175, 215, 0.24);
     backdrop-filter: blur(8px);
     border-radius: 12px; padding: 10px 14px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
-  .stat-title { font-size: 12px; letter-spacing: 0.5px; color: #9fb0cc; font-weight: 700; }
-  .bar-wrap { width: 190px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .stat-title { font-size: 12px; letter-spacing: 0.4px; color: #9fb0cc; font-weight: 700; }
+  .bar-wrap { width: 200px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 5px; }
   .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #c92a2a, #ff6b6b); transition: width 0.12s linear; }
   .exp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1971c2, #4dabf7); transition: width 0.12s linear; }
-  .sub-text { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+  .sub-text { font-size: 12px; color: #cbd5e1; margin-top: 5px; }
   .badge {
-    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
     font-size: 11px; font-weight: 700;
-    background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
-    border: 1px solid rgba(129, 140, 248, 0.4); margin-bottom: 4px;
+    background: rgba(99, 102, 241, 0.24); color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.45); margin-bottom: 4px;
   }
-  .badge.stealthed {
-    background: rgba(16, 185, 129, 0.24); color: #a7f3d0;
-    border-color: rgba(52, 211, 153, 0.5);
-  }
-  .badge.slowed {
-    background: rgba(245, 158, 11, 0.25); color: #fde68a;
-    border-color: rgba(251, 191, 36, 0.55);
-  }
+  .badge.stealthed { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.55); }
+  .badge.slowed { background: rgba(245, 158, 11, 0.25); color: #fde68a; border-color: rgba(251, 191, 36, 0.55); }
+  .badge.tier3 { background: rgba(192, 132, 252, 0.25); color: #f3e8ff; border-color: rgba(192, 132, 252, 0.65); }
+  .badge.tier4 { background: rgba(250, 204, 21, 0.28); color: #fef08a; border-color: rgba(250, 204, 21, 0.8); }
 
-  /* Passive Slots (Bottom Left) */
+  /* Passive + Relic Dock (Bottom Left) */
   #passive-dock {
-    position: fixed; bottom: 18px; left: 170px;
-    display: flex; gap: 8px; z-index: 12; pointer-events: none;
+    position: fixed; bottom: 18px; left: 16px;
+    display: flex; gap: 8px; z-index: 12; pointer-events: none; flex-wrap: wrap; max-width: 340px;
   }
   .passive-slot {
-    width: 52px; height: 52px; border-radius: 12px;
-    background: rgba(14, 19, 29, 0.82);
+    width: 62px; height: 58px; border-radius: 11px;
+    background: rgba(14, 19, 29, 0.84);
     border: 1px dashed rgba(148, 163, 184, 0.35);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 10px; color: #94a3b8; text-align: center; padding: 3px;
+    font-size: 10px; color: #94a3b8; text-align: center; padding: 3px; line-height: 1.15;
   }
   .passive-slot.active {
     border: 1px solid rgba(250, 204, 21, 0.6);
-    background: rgba(30, 27, 46, 0.88);
+    background: rgba(30, 27, 46, 0.9);
     color: #fef08a;
   }
+  .star-row { font-size: 10px; color: #fbbf24; margin-top: 2px; letter-spacing: 0.5px; }
 
   /* Active Skill Drag Buttons (Bottom Right) */
   #skill-dock {
@@ -70,13 +67,14 @@
     display: flex; gap: 14px; z-index: 15; align-items: flex-end;
   }
   .skill-btn {
-    position: relative; width: 74px; height: 74px; border-radius: 50%;
+    position: relative; width: 78px; height: 78px; border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, rgba(45, 55, 82, 0.92), rgba(14, 18, 28, 0.95));
     border: 2px solid rgba(165, 180, 252, 0.55);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     cursor: grab; touch-action: none; transition: transform 0.08s ease, border-color 0.12s ease;
   }
+  .skill-btn.empty { opacity: 0.45; border-style: dashed; }
   .skill-btn:active, .skill-btn.aiming {
     transform: scale(1.07);
     border-color: #fbbf24;
@@ -89,7 +87,7 @@
     font-size: 11px; font-weight: 800; color: #f8fafc;
     display: flex; align-items: center; justify-content: center;
   }
-  .skill-name { font-size: 11px; font-weight: 700; color: #f1f5f9; text-align: center; line-height: 1.15; }
+  .skill-name { font-size: 10px; font-weight: 700; color: #f1f5f9; text-align: center; line-height: 1.15; padding: 0 4px; }
   .cd-overlay {
     position: absolute; inset: 0; border-radius: 50%;
     background: rgba(5, 7, 12, 0.78);
@@ -98,17 +96,75 @@
   }
   .cd-overlay.on-cd { display: flex; }
 
+  /* Level-Up / Relic Modal */
+  #modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(4, 7, 14, 0.8);
+    backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 40; padding: 16px;
+  }
+  #modal-overlay.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 720px;
+    background: rgba(15, 22, 34, 0.96);
+    border: 1px solid rgba(165, 180, 252, 0.35);
+    border-radius: 18px; padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    text-align: center;
+  }
+  .modal-title { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #f8fafc; }
+  .modal-sub { margin: 0 0 16px; font-size: 13px; color: #94a3b8; }
+  .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+  .choice-card {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+    border: 1.5px solid rgba(148, 163, 184, 0.35);
+    border-radius: 14px; padding: 14px 12px;
+    cursor: pointer; text-align: left;
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .choice-card:hover {
+    transform: translateY(-4px);
+    border-color: #818cf8;
+    box-shadow: 0 10px 24px rgba(99, 102, 241, 0.25);
+  }
+  .choice-card.upgrade {
+    border-color: rgba(251, 191, 36, 0.8);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.2);
+  }
+  .choice-card.relic {
+    border-color: rgba(192, 132, 252, 0.8);
+  }
+  .card-tag {
+    font-size: 10px; font-weight: 800; text-transform: uppercase;
+    display: inline-block; padding: 2px 7px; border-radius: 999px;
+    width: fit-content;
+  }
+  .tag-active { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+  .tag-passive { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; }
+  .tag-upgrade { background: rgba(251, 191, 36, 0.25); color: #fde047; }
+  .tag-relic { background: rgba(192, 132, 252, 0.25); color: #e9d5ff; }
+  .card-name { font-size: 15px; font-weight: 800; color: #f8fafc; }
+  .card-meta { font-size: 11px; color: #cbd5e1; }
+  .card-desc { font-size: 12px; color: #94a3b8; line-height: 1.35; }
+  .modal-actions {
+    margin-top: 16px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .btn-act {
+    padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: #1e293b; color: #f8fafc; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-act.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; }
+  .btn-act:disabled { opacity: 0.45; cursor: not-allowed; }
+
   #game-over {
-    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.82);
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.85);
     display: none; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 30; text-align: center; gap: 14px;
+    z-index: 50; text-align: center; gap: 14px;
   }
   #game-over.show { display: flex; }
-  button.restart-btn {
-    padding: 12px 24px; border-radius: 10px; border: none;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
-  }
 </style>
 </head>
 <body>
@@ -116,49 +172,50 @@
 
 <div id="hud-top">
   <div class="panel">
-    <div id="status-badge" class="badge">นักเวทผจญภัย (Lv.1)</div>
-    <div class="stat-title">HP <span id="hp-text">120 / 120</span></div>
+    <div id="status-badge" class="badge">คลาส 1: นักเวทผจญภัย</div>
+    <div class="stat-title">LV.<span id="lv-text">1</span> • HP <span id="hp-text">120 / 120</span></div>
     <div class="bar-wrap"><div id="hp-bar" class="hp-fill"></div></div>
-    <div class="stat-title" style="margin-top:6px;">EXP <span id="exp-text">0 / 100</span></div>
+    <div class="stat-title" style="margin-top:6px;">EXP <span id="exp-text">0 / 60</span></div>
     <div class="bar-wrap"><div id="exp-bar" class="exp-fill"></div></div>
-    <div id="stats-sub" class="sub-text">Kills: 0 • โจมตีปกติออโต้</div>
+    <div id="stats-sub" class="sub-text">Kills: 0 • รีโรล: 2 • Relic: 0</div>
   </div>
   <div class="panel" style="text-align:right;">
-    <div class="stat-title">STEP 2 • DRAG-TO-AIM & AI MONSTERS</div>
-    <div class="sub-text">เดิน: WASD / ลูกศร หรือจอยซ้าย</div>
-    <div class="sub-text">ลากปุ่มสกิล (หรือกด Q / E / R) เพื่อเล็งปล่อย</div>
-    <div class="sub-text">เข้าพุ่มไม้เขียวเข้มเพื่อซ่อนตัวจากมอนสเตอร์</div>
+    <div class="stat-title">STEP 3 • ROULETTE, REROLL & CLASS EVOLVE</div>
+    <div class="sub-text">เดิน: WASD / จอยซ้าย • สกิล: ลากปุ่ม หรือ Q / E / R</div>
+    <div class="sub-text">เก็บสกิลซ้ำเพื่อรวมดาว 1★ → 2★ → 3★</div>
+    <div class="sub-text">เลเวล 5, 10, 15... แจกไอเทมติดตัว (Relic)</div>
   </div>
 </div>
 
-<div id="passive-dock">
-  <div id="p-slot-0" class="passive-slot active">ฝีเท้าไว<br>+12% SPD</div>
-  <div id="p-slot-1" class="passive-slot">ช่องว่าง<br>Passive 2</div>
-  <div id="p-slot-2" class="passive-slot">ช่องว่าง<br>Passive 3</div>
-</div>
-
+<div id="passive-dock"></div>
 <div id="skill-dock">
   <div id="sbtn-0" class="skill-btn" data-idx="0">
-    <span class="skill-key">Q</span>
-    <span class="skill-name">Shadow<br>Bolt</span>
+    <span class="skill-key">Q</span><span class="skill-name" id="sname-0"></span><span class="star-row" id="sstar-0"></span>
     <div id="cd-0" class="cd-overlay"></div>
   </div>
-  <div id="sbtn-1" class="skill-btn" data-idx="1">
-    <span class="skill-key">E</span>
-    <span class="skill-name">Crimson<br>Nova</span>
+  <div id="sbtn-1" class="skill-btn empty" data-idx="1">
+    <span class="skill-key">E</span><span class="skill-name" id="sname-1">ว่าง</span><span class="star-row" id="sstar-1"></span>
     <div id="cd-1" class="cd-overlay"></div>
   </div>
-  <div id="sbtn-2" class="skill-btn" data-idx="2">
-    <span class="skill-key">R</span>
-    <span class="skill-name">Blink<br>Step</span>
+  <div id="sbtn-2" class="skill-btn empty" data-idx="2">
+    <span class="skill-key">R</span><span class="skill-name" id="sname-2">ว่าง</span><span class="star-row" id="sstar-2"></span>
     <div id="cd-2" class="cd-overlay"></div>
+  </div>
+</div>
+
+<div id="modal-overlay">
+  <div class="modal-box">
+    <h2 id="modal-title" class="modal-title">เลเวลอัป! เลือกสกิล 1 อย่าง</h2>
+    <p id="modal-sub" class="modal-sub">กดเลือกสกิลซ้ำเพื่ออัปดาว หรือใช้แต้มรีโรลเพื่อลุ้นใบใหม่</p>
+    <div id="card-grid" class="card-grid"></div>
+    <div id="modal-actions" class="modal-actions"></div>
   </div>
 </div>
 
 <div id="game-over">
   <h2 style="margin:0; font-size:28px;">คุณพ่ายแพ้ในป่าเงา</h2>
   <p id="summary-text" style="margin:0; color:#cbd5e1;">กำจัดมอนสเตอร์ได้ 0 ตัว</p>
-  <button class="restart-btn" onclick="resetGame()">เริ่มทดลองใหม่</button>
+  <button class="btn-act primary" onclick="resetGame()">เริ่มทดลองใหม่</button>
 </div>
 
 <script>
@@ -177,11 +234,45 @@ const keys = {};
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys[k] = true;
+  if (paused || gameOver) return;
   if (k === 'q') triggerQuickSkill(0);
   if (k === 'e') triggerQuickSkill(1);
   if (k === 'r') triggerQuickSkill(2);
 });
 window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+const ARCHETYPE_TH = {
+  mage: 'เมจ',
+  beast: 'สัตว์ป่า',
+  fiend: 'ปีศาจ',
+  warrior: 'นักรบ',
+  ranger: 'นักธนู'
+};
+
+// คลังสกิล Active & Passive 5 สาย
+const SKILL_POOL = [
+  // Active Skills
+  { id: 'bolt', type: 'active', arch: 'mage', name: 'Shadow Bolt', short: 'ศรเงา', cd: 2.2, range: 350, dmg: 38, color: '#60a5fa', desc: 'ยิงลำแสงเวททะลุเป้าหมายเป็นแนวตรง' },
+  { id: 'nova', type: 'active', arch: 'fiend', name: 'Crimson Nova', short: 'วงโลหิต', cd: 4.2, range: 270, radius: 108, dmg: 52, color: '#f87171', desc: 'ระเบิดพื้นที่ AOE ผลักศัตรูกระเด็น' },
+  { id: 'blink', type: 'active', arch: 'beast', name: 'Blink Step', short: 'ก้าวเงา', cd: 3.4, range: 230, dmg: 36, color: '#c084fc', desc: 'พุ่งวาร์ปไปยังจุดที่ลาก ทิ้งระเบิดเงาด้านหลัง' },
+  { id: 'cleave', type: 'active', arch: 'warrior', name: 'Iron Cleave', short: 'ผ่าเหล็ก', cd: 2.8, range: 185, radius: 120, dmg: 60, color: '#fbbf24', desc: 'ฟาดคลื่นรอบด้านสุดแรงพร้อมกระแทกศัตรู' },
+  { id: 'volley', type: 'active', arch: 'ranger', name: 'Night Volley', short: 'ฝนศร', cd: 2.6, range: 380, dmg: 26, color: '#34d399', desc: 'ยิงลูกศรกระจาย 5 ดอกไปทิศทางที่เล็ง' },
+
+  // Passive Skills
+  { id: 'swift', type: 'passive', arch: 'beast', name: 'ฝีเท้าอสูร', short: 'ฝีเท้าอสูร', desc: 'เพิ่มความเร็วเคลื่อนที่ +14% ต่อดาว' },
+  { id: 'vamp', type: 'passive', arch: 'fiend', name: 'กระหายเลือด', short: 'ดูดเลือด', desc: 'ฟื้นฟู HP +5 ต่อมอนสเตอร์ที่กำจัด ต่อดาว' },
+  { id: 'haste', type: 'passive', arch: 'mage', name: 'กระแสอาคม', short: 'ลดคูลดาวน์', desc: 'ลดคูลดาวน์สกิลทั้งหมด -12% ต่อดาว' },
+  { id: 'iron', type: 'passive', arch: 'warrior', name: 'กายาเหล็ก', short: 'เกราะเหล็ก', desc: 'Max HP +35 และลดดาเมจที่ได้รับ -10% ต่อดาว' },
+  { id: 'keen', type: 'passive', arch: 'ranger', name: 'เนตรเหยี่ยว', short: 'ยิงไว', desc: 'เพิ่มดาเมจและความเร็วโจมตีปกติ +18% ต่อดาว' }
+];
+
+// คลังไอเทมติดตัว (Relic) ทุกเลเวล 5
+const RELIC_POOL = [
+  { id: 'orb', name: 'ลูกแก้วเงาโบราณ', desc: 'โจมตีปกติยิงเพิ่ม +1 ดอก และแรงขึ้น +20%' },
+  { id: 'crown', name: 'มงกุฎโลหิต', desc: 'ได้ +2 รีโรลทันที และเพิ่มความแรงทุกสกิล +25%' },
+  { id: 'boots', name: 'รองเท้าลมทมิฬ', desc: 'วิ่งไวขึ้น +22% และลดคูลดาวน์ทุกสกิล -18%' },
+  { id: 'heart', name: 'หัวใจไททัน', desc: 'Max HP +100 ฟื้นเลือดเต็มหลอด และรับดาเมจลดลง 15%' }
+];
 
 const trees = [
   { x: 450, y: 420, r: 34 }, { x: 820, y: 340, r: 38 }, { x: 1250, y: 480, r: 36 },
@@ -189,51 +280,44 @@ const trees = [
   { x: 1020, y: 880, r: 42 }, { x: 1520, y: 960, r: 36 }, { x: 1920, y: 1180, r: 38 },
   { x: 740, y: 1380, r: 35 }, { x: 1280, y: 1420, r: 40 }, { x: 1720, y: 1480, r: 34 }
 ];
-
 const bushes = [
-  { x: 640, y: 540, rx: 85, ry: 55 },
-  { x: 1140, y: 660, rx: 95, ry: 58 },
-  { x: 1620, y: 680, rx: 90, ry: 55 },
-  { x: 880, y: 1140, rx: 95, ry: 60 },
+  { x: 640, y: 540, rx: 85, ry: 55 }, { x: 1140, y: 660, rx: 95, ry: 58 },
+  { x: 1620, y: 680, rx: 90, ry: 55 }, { x: 880, y: 1140, rx: 95, ry: 60 },
   { x: 1450, y: 1220, rx: 90, ry: 56 }
 ];
-
 const portals = [
   { x: 320, y: 300, r: 32, toX: 2050, toY: 1480, label: 'A1 → A2', color: '#38bdf8' },
   { x: 2050, y: 1480, r: 32, toX: 320, toY: 300, label: 'A2 → A1', color: '#38bdf8' },
-  { x: 2060, y: 320, r: 32, toX: 360, yTo: 1460, toY: 1460, label: 'B1 → B2', color: '#c084fc' },
+  { x: 2060, y: 320, r: 32, toX: 360, toY: 1460, label: 'B1 → B2', color: '#c084fc' },
   { x: 360, y: 1460, r: 32, toX: 2060, toY: 320, label: 'B2 → B1', color: '#c084fc' }
 ];
 
-let player, monsters, projectiles, effects, floatingTexts, kills, gameOver, portalCooldown;
+let player, activeSlots, passiveSlots, relics, rerolls, monsters, projectiles, effects, floatingTexts;
+let kills, gameOver, paused, portalCooldown, pendingModals, currentChoices;
 
-const skills = [
-  { id: 'bolt', name: 'Shadow Bolt', cd: 2.2, timer: 0, range: 340, dmg: 38, color: '#60a5fa' },
-  { id: 'nova', name: 'Crimson Nova', cd: 4.5, timer: 0, range: 260, radius: 105, dmg: 52, color: '#f87171' },
-  { id: 'blink', name: 'Blink Step', cd: 3.6, timer: 0, range: 220, dmg: 34, color: '#c084fc' }
-];
-
-const aimState = {
-  activeIdx: null,
-  startX: 0, startY: 0,
-  curX: 0, curY: 0,
-  worldAimX: 0, worldAimY: 0,
-  valid: false
-};
-
+const aimState = { activeIdx: null, startX: 0, startY: 0, curX: 0, curY: 0, worldAimX: 0, worldAimY: 0, valid: false };
 const moveJoy = { active: false, id: null, originX: 0, originY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+
+function starStr(n) { return '★'.repeat(n); }
 
 function resetGame() {
   player = {
     x: 980, y: 720, r: 18,
     hp: 120, maxHp: 120,
-    exp: 0, nextExp: 100, lv: 1,
-    speed: 235,
-    autoTimer: 0, autoCd: 0.75, autoRange: 270, autoDmg: 16,
-    stealthed: false,
-    facingX: 1, facingY: 0
+    exp: 0, nextExp: 60, lv: 1,
+    baseSpeed: 235,
+    autoTimer: 0, baseAutoCd: 0.72, autoRange: 280, baseAutoDmg: 17,
+    stealthed: false, facingX: 1, facingY: 0,
+    className: 'คลาส 1: นักเวทผจญภัย', classTier: 1
   };
-  skills.forEach(s => s.timer = 0);
+  activeSlots = [
+    { ...SKILL_POOL[0], stars: 1, timer: 0 },
+    null,
+    null
+  ];
+  passiveSlots = [];
+  relics = [];
+  rerolls = 2;
   monsters = [];
   projectiles = [];
   effects = [];
@@ -241,9 +325,107 @@ function resetGame() {
   kills = 0;
   portalCooldown = 0;
   gameOver = false;
+  paused = false;
+  pendingModals = [];
+  currentChoices = [];
   aimState.activeIdx = null;
   document.getElementById('game-over').classList.remove('show');
-  for (let i = 0; i < 16; i++) spawnMonster();
+  document.getElementById('modal-overlay').classList.remove('show');
+  for (let i = 0; i < 18; i++) spawnMonster();
+  refreshDockUI();
+  evaluateClass();
+}
+
+function getPassiveStars(id) {
+  const found = passiveSlots.find(p => p.id === id);
+  return found ? found.stars : 0;
+}
+function hasRelic(id) {
+  return relics.some(r => r.id === id);
+}
+function getSpeed() {
+  let sp = player.baseSpeed * (1 + getPassiveStars('swift') * 0.14);
+  if (hasRelic('boots')) sp *= 1.22;
+  return sp;
+}
+function getCdMult() {
+  let m = 1 - getPassiveStars('haste') * 0.12;
+  if (hasRelic('boots')) m *= 0.82;
+  return Math.max(0.45, m);
+}
+function getSkillDmgMult() {
+  return hasRelic('crown') ? 1.25 : 1.0;
+}
+function getDmgTakenMult() {
+  let m = 1 - getPassiveStars('iron') * 0.10;
+  if (hasRelic('heart')) m *= 0.85;
+  return Math.max(0.45, m);
+}
+
+function evaluateClass() {
+  const allOwned = [...activeSlots.filter(Boolean), ...passiveSlots];
+  const counts = {};
+  let maxStar = 1;
+  for (const s of allOwned) {
+    counts[s.arch] = (counts[s.arch] || 0) + 1;
+    if (s.stars > maxStar) maxStar = s.stars;
+  }
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const topArch = sorted[0]?.[0];
+  const topCount = sorted[0]?.[1] || 0;
+  const secondArch = sorted[1]?.[0];
+
+  if (maxStar >= 3 && topArch) {
+    player.classTier = 4;
+    player.className = `คลาส 4: จ้าวดินแดน${ARCHETYPE_TH[topArch]}`;
+  } else if (maxStar >= 2 && topArch) {
+    player.classTier = 3;
+    const mix = secondArch ? `+${ARCHETYPE_TH[secondArch]}` : 'ประยุกต์';
+    player.className = `คลาส 3: ${ARCHETYPE_TH[topArch]}${mix}`;
+  } else if (topCount >= 2 && topArch) {
+    player.classTier = 2;
+    player.className = `คลาส 2: ${ARCHETYPE_TH[topArch]}`;
+  } else {
+    player.classTier = 1;
+    player.className = 'คลาส 1: นักเวทผจญภัย';
+  }
+}
+
+function refreshDockUI() {
+  // Active buttons
+  for (let i = 0; i < 3; i++) {
+    const btn = document.getElementById(`sbtn-${i}`);
+    const s = activeSlots[i];
+    if (s) {
+      btn.classList.remove('empty');
+      btn.style.borderColor = s.color;
+      document.getElementById(`sname-${i}`).textContent = s.short;
+      document.getElementById(`sstar-${i}`).textContent = starStr(s.stars);
+    } else {
+      btn.classList.add('empty');
+      btn.style.borderColor = 'rgba(148,163,184,0.35)';
+      document.getElementById(`sname-${i}`).textContent = 'ว่าง';
+      document.getElementById(`sstar-${i}`).textContent = '';
+    }
+  }
+  // Passives + Relics
+  const dock = document.getElementById('passive-dock');
+  dock.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const p = passiveSlots[i];
+    const div = document.createElement('div');
+    div.className = 'passive-slot' + (p ? ' active' : '');
+    div.innerHTML = p ? `${p.short}<div class="star-row">${starStr(p.stars)}</div>` : `Passive<br>${i + 1}`;
+    dock.appendChild(div);
+  }
+  for (const r of relics) {
+    const div = document.createElement('div');
+    div.className = 'passive-slot active';
+    div.style.borderColor = '#c084fc';
+    div.style.color = '#e9d5ff';
+    div.innerHTML = `RELIC<br>${r.name.slice(0, 8)}`;
+    dock.appendChild(div);
+  }
 }
 
 function spawnMonster() {
@@ -251,23 +433,23 @@ function spawnMonster() {
   do {
     mx = 160 + Math.random() * (WORLD_W - 320);
     my = 160 + Math.random() * (WORLD_H - 320);
-  } while (Math.hypot(mx - player.x, my - player.y) < 340);
+  } while (Math.hypot(mx - player.x, my - player.y) < 330);
 
+  const scale = 1 + (player.lv - 1) * 0.08;
   monsters.push({
     x: mx, y: my, r: 17,
-    hp: 65, maxHp: 65,
-    speed: 118 + Math.random() * 28,
-    dmg: 11,
+    hp: Math.round(58 * scale), maxHp: Math.round(58 * scale),
+    speed: 112 + Math.random() * 28,
+    dmg: Math.round(10 * scale),
     atkTimer: 0, atkCd: 1.15,
-    aggroRange: 330,
-    expValue: 32,
-    kbX: 0, kbY: 0,
-    hitFlash: 0
+    aggroRange: 320,
+    expValue: 30,
+    kbX: 0, kbY: 0, hitFlash: 0
   });
 }
 
 function addFloatingText(x, y, text, color = '#fff') {
-  floatingTexts.push({ x, y, text, color, life: 0.75, vy: -38 });
+  floatingTexts.push({ x, y, text, color, life: 0.8, vy: -40 });
 }
 
 function checkStealth() {
@@ -280,8 +462,7 @@ function checkStealth() {
 
 function resolveTreeCollisions(ent) {
   for (const t of trees) {
-    const dx = ent.x - t.x;
-    const dy = ent.y - t.y;
+    const dx = ent.x - t.x, dy = ent.y - t.y;
     const dist = Math.hypot(dx, dy);
     const minDist = ent.r + t.r * 0.65;
     if (dist > 0 && dist < minDist) {
@@ -294,64 +475,255 @@ function resolveTreeCollisions(ent) {
   ent.y = Math.max(40, Math.min(WORLD_H - 40, ent.y));
 }
 
+function gainExp(val) {
+  player.exp += val;
+  while (player.exp >= player.nextExp) {
+    player.exp -= player.nextExp;
+    player.lv += 1;
+    player.nextExp = Math.round(player.nextExp * 1.18);
+    player.maxHp += 12;
+    player.hp = Math.min(player.maxHp, player.hp + 20);
+    pendingModals.push('skill');
+    if (player.lv % 5 === 0) pendingModals.push('relic');
+  }
+  if (!paused && pendingModals.length > 0) openNextModal();
+}
+
+function buildSkillChoices() {
+  const activeFull = activeSlots.every(s => s !== null);
+  const passiveFull = passiveSlots.length >= 3;
+
+  const eligible = SKILL_POOL.filter(sk => {
+    const owned = sk.type === 'active'
+      ? activeSlots.find(x => x && x.id === sk.id)
+      : passiveSlots.find(x => x.id === sk.id);
+    if (owned && owned.stars >= 3) return false;
+    if (!owned && sk.type === 'active' && activeFull) return false;
+    if (!owned && sk.type === 'passive' && passiveFull) return false;
+    return true;
+  });
+
+  // Soft resonance: เพิ่มโอกาสออกใบที่มีอยู่แล้วเพื่ออัปดาว
+  const weighted = [];
+  for (const sk of eligible) {
+    const owned = sk.type === 'active'
+      ? activeSlots.find(x => x && x.id === sk.id)
+      : passiveSlots.find(x => x.id === sk.id);
+    const w = owned ? 3 : 1;
+    for (let i = 0; i < w; i++) weighted.push(sk);
+  }
+
+  const picked = [];
+  const usedIds = new Set();
+  let guard = 0;
+  while (picked.length < 3 && guard < 100 && usedIds.size < eligible.length) {
+    guard++;
+    const cand = weighted[Math.floor(Math.random() * weighted.length)];
+    if (!cand || usedIds.has(cand.id)) continue;
+    usedIds.add(cand.id);
+    picked.push(cand);
+  }
+  return picked;
+}
+
+function openNextModal() {
+  if (pendingModals.length === 0) {
+    paused = false;
+    document.getElementById('modal-overlay').classList.remove('show');
+    return;
+  }
+  paused = true;
+  aimState.activeIdx = null;
+  const kind = pendingModals[0];
+  const grid = document.getElementById('card-grid');
+  const actions = document.getElementById('modal-actions');
+  grid.innerHTML = '';
+  actions.innerHTML = '';
+
+  if (kind === 'relic') {
+    document.getElementById('modal-title').textContent = `เลเวล ${player.lv}! รับไอเทมติดตัว (Relic)`;
+    document.getElementById('modal-sub').textContent = 'ไอเทมพิเศษที่จะพลิกจังหวะการต่อสู้ทั้งแมตช์';
+    const avail = RELIC_POOL.filter(r => !hasRelic(r.id)).slice(0, 3);
+    const showList = avail.length > 0 ? avail : RELIC_POOL.slice(0, 3);
+    for (const r of showList) {
+      const card = document.createElement('div');
+      card.className = 'choice-card relic';
+      card.innerHTML = `
+        <span class="card-tag tag-relic">RELIC</span>
+        <div class="card-name">${r.name}</div>
+        <div class="card-desc">${r.desc}</div>
+      `;
+      card.onclick = () => {
+        if (!hasRelic(r.id)) {
+          relics.push(r);
+          if (r.id === 'crown') rerolls += 2;
+          if (r.id === 'heart') { player.maxHp += 100; player.hp = player.maxHp; }
+        }
+        pendingModals.shift();
+        refreshDockUI();
+        openNextModal();
+      };
+      grid.appendChild(card);
+    }
+  } else {
+    document.getElementById('modal-title').textContent = `เลเวล ${player.lv}! เลือกสกิล 1 อย่าง`;
+    document.getElementById('modal-sub').textContent = `แต้มรีโรลคงเหลือ: ${rerolls} • หยิบสกิลซ้ำเพื่ออัปดาว 1★ → 2★ → 3★`;
+    currentChoices = buildSkillChoices();
+
+    if (currentChoices.length === 0) {
+      const card = document.createElement('div');
+      card.className = 'choice-card upgrade';
+      card.innerHTML = `<span class="card-tag tag-upgrade">MAX</span><div class="card-name">สกิลเต็มทุกช่องแล้ว!</div><div class="card-desc">รับฟื้นฟูเลือด +50% และ +1 รีโรล</div>`;
+      card.onclick = () => {
+        player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.5);
+        rerolls += 1;
+        pendingModals.shift();
+        openNextModal();
+      };
+      grid.appendChild(card);
+    } else {
+      for (const sk of currentChoices) {
+        const owned = sk.type === 'active'
+          ? activeSlots.find(x => x && x.id === sk.id)
+          : passiveSlots.find(x => x.id === sk.id);
+        const card = document.createElement('div');
+        card.className = 'choice-card' + (owned ? ' upgrade' : '');
+        const tagClass = owned ? 'tag-upgrade' : (sk.type === 'active' ? 'tag-active' : 'tag-passive');
+        const tagLabel = owned ? `อัปดาว! ${owned.stars}★ → ${owned.stars + 1}★` : `${sk.type === 'active' ? 'ACTIVE' : 'PASSIVE'} 1★`;
+        card.innerHTML = `
+          <span class="card-tag ${tagClass}">${tagLabel}</span>
+          <div class="card-name">${sk.name}</div>
+          <div class="card-meta">สาย: ${ARCHETYPE_TH[sk.arch]}</div>
+          <div class="card-desc">${sk.desc}</div>
+        `;
+        card.onclick = () => {
+          applySkillChoice(sk);
+          pendingModals.shift();
+          evaluateClass();
+          refreshDockUI();
+          openNextModal();
+        };
+        grid.appendChild(card);
+      }
+    }
+
+    const rerollBtn = document.createElement('button');
+    rerollBtn.className = 'btn-act primary';
+    rerollBtn.textContent = `สุ่มใหม่ / Reroll (${rerolls})`;
+    rerollBtn.disabled = rerolls <= 0;
+    rerollBtn.onclick = () => {
+      if (rerolls <= 0) return;
+      rerolls -= 1;
+      openNextModal();
+    };
+    actions.appendChild(rerollBtn);
+
+    const skipBtn = document.createElement('button');
+    skipBtn.className = 'btn-act';
+    skipBtn.textContent = 'ข้าม & แลก +1 รีโรล';
+    skipBtn.onclick = () => {
+      rerolls += 1;
+      pendingModals.shift();
+      openNextModal();
+    };
+    actions.appendChild(skipBtn);
+  }
+
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function applySkillChoice(sk) {
+  if (sk.type === 'active') {
+    const owned = activeSlots.find(x => x && x.id === sk.id);
+    if (owned) {
+      owned.stars += 1;
+      addFloatingText(player.x, player.y - 30, `${owned.short} ${starStr(owned.stars)}!`, '#fde047');
+    } else {
+      const emptyIdx = activeSlots.findIndex(x => x === null);
+      if (emptyIdx !== -1) activeSlots[emptyIdx] = { ...sk, stars: 1, timer: 0 };
+    }
+  } else {
+    const owned = passiveSlots.find(x => x.id === sk.id);
+    if (owned) {
+      owned.stars += 1;
+    } else if (passiveSlots.length < 3) {
+      passiveSlots.push({ ...sk, stars: 1 });
+    }
+    if (sk.id === 'iron') {
+      player.maxHp += 35;
+      player.hp += 35;
+    }
+  }
+}
+
 function castSkillAt(idx, targetWorldX, targetWorldY) {
-  if (gameOver) return;
-  const sk = skills[idx];
-  if (sk.timer > 0) return;
+  if (gameOver || paused) return;
+  const sk = activeSlots[idx];
+  if (!sk || sk.timer > 0) return;
 
   const dx = targetWorldX - player.x;
   const dy = targetWorldY - player.y;
   const dist = Math.hypot(dx, dy) || 1;
-  const dirX = dx / dist;
-  const dirY = dy / dist;
+  const dirX = dx / dist, dirY = dy / dist;
 
-  sk.timer = sk.cd;
-  player.stealthed = false; // ใช้สกิลแล้วเผยตัวชั่วคราว
+  const starBoost = 1 + (sk.stars - 1) * 0.42;
+  const dmg = sk.dmg * starBoost * getSkillDmgMult();
+  sk.timer = sk.cd * getCdMult() * (1 - (sk.stars - 1) * 0.1);
+  player.stealthed = false;
 
   if (sk.id === 'bolt') {
-    projectiles.push({
-      x: player.x + dirX * 22, y: player.y + dirY * 22,
-      vx: dirX * 620, vy: dirY * 620,
-      r: 8, dmg: sk.dmg, color: sk.color, life: 0.65, pierce: 2, hitSet: new Set()
-    });
-  } else if (sk.id === 'nova') {
-    const clampedDist = Math.min(dist, sk.range);
-    const cx = player.x + dirX * clampedDist;
-    const cy = player.y + dirY * clampedDist;
-    effects.push({ type: 'nova', x: cx, y: cy, r: sk.radius, life: 0.35, maxLife: 0.35, color: sk.color });
+    const count = sk.stars >= 3 ? 3 : 1;
+    for (let c = 0; c < count; c++) {
+      const spread = (c - (count - 1) / 2) * 0.14;
+      const baseAng = Math.atan2(dirY, dirX) + spread;
+      projectiles.push({
+        x: player.x + Math.cos(baseAng) * 20, y: player.y + Math.sin(baseAng) * 20,
+        vx: Math.cos(baseAng) * 630, vy: Math.sin(baseAng) * 630,
+        r: 7 + sk.stars, dmg, color: sk.color, life: 0.65, pierce: 2 + sk.stars, hitSet: new Set()
+      });
+    }
+  } else if (sk.id === 'nova' || sk.id === 'cleave') {
+    const reach = sk.id === 'cleave' ? 0 : Math.min(dist, sk.range);
+    const cx = player.x + dirX * reach;
+    const cy = player.y + dirY * reach;
+    const rad = sk.radius * (1 + (sk.stars - 1) * 0.18);
+    effects.push({ type: 'nova', x: cx, y: cy, r: rad, life: 0.35, maxLife: 0.35, color: sk.color });
     for (const m of monsters) {
-      const mdx = m.x - cx;
-      const mdy = m.y - cy;
-      const mdist = Math.hypot(mdx, mdy);
-      if (mdist <= sk.radius + m.r) {
-        damageMonster(m, sk.dmg, sk.color);
-        const pushDirX = (mdx / (mdist || 1));
-        const pushDirY = (mdy / (mdist || 1));
-        m.kbX += pushDirX * 260;
-        m.kbY += pushDirY * 260;
+      const mdx = m.x - cx, mdy = m.y - cy, mdist = Math.hypot(mdx, mdy);
+      if (mdist <= rad + m.r) {
+        damageMonster(m, dmg, sk.color);
+        m.kbX += (mdx / (mdist || 1)) * 270;
+        m.kbY += (mdy / (mdist || 1)) * 270;
       }
     }
   } else if (sk.id === 'blink') {
     const oldX = player.x, oldY = player.y;
-    const jumpDist = Math.min(dist, sk.range);
+    const jumpDist = Math.min(dist, sk.range * (1 + (sk.stars - 1) * 0.15));
     player.x += dirX * jumpDist;
     player.y += dirY * jumpDist;
     resolveTreeCollisions(player);
-
-    effects.push({ type: 'blink', x: oldX, y: oldY, r: 78, life: 0.32, maxLife: 0.32, color: sk.color });
+    const rad = 82 + (sk.stars - 1) * 18;
+    effects.push({ type: 'blink', x: oldX, y: oldY, r: rad, life: 0.32, maxLife: 0.32, color: sk.color });
     for (const m of monsters) {
-      if (Math.hypot(m.x - oldX, m.y - oldY) <= 78 + m.r) {
-        damageMonster(m, sk.dmg, sk.color);
-      }
+      if (Math.hypot(m.x - oldX, m.y - oldY) <= rad + m.r) damageMonster(m, dmg, sk.color);
+    }
+  } else if (sk.id === 'volley') {
+    const arrows = 3 + sk.stars * 2;
+    const baseAng = Math.atan2(dirY, dirX);
+    for (let i = 0; i < arrows; i++) {
+      const ang = baseAng + (i - (arrows - 1) / 2) * 0.13;
+      projectiles.push({
+        x: player.x + Math.cos(ang) * 18, y: player.y + Math.sin(ang) * 18,
+        vx: Math.cos(ang) * 580, vy: Math.sin(ang) * 580,
+        r: 5, dmg, color: sk.color, life: 0.62, pierce: 1, hitSet: new Set()
+      });
     }
   }
 }
 
 function triggerQuickSkill(idx) {
-  const dirX = player.facingX || 1;
-  const dirY = player.facingY || 0;
-  const dist = skills[idx].id === 'nova' ? 160 : 220;
-  castSkillAt(idx, player.x + dirX * dist, player.y + dirY * dist);
+  const dirX = player.facingX || 1, dirY = player.facingY || 0;
+  castSkillAt(idx, player.x + dirX * 190, player.y + dirY * 190);
 }
 
 function damageMonster(m, amount, color = '#fde047') {
@@ -360,81 +732,52 @@ function damageMonster(m, amount, color = '#fde047') {
   addFloatingText(m.x, m.y - 18, `-${Math.round(amount)}`, color);
 }
 
-function gainExp(val) {
-  player.exp += val;
-  while (player.exp >= player.nextExp) {
-    player.exp -= player.nextExp;
-    player.lv += 1;
-    player.nextExp = Math.round(player.nextExp * 1.25);
-    player.maxHp += 15;
-    player.hp = Math.min(player.maxHp, player.hp + 25);
-    addFloatingText(player.x, player.y - 28, `LEVEL UP ${player.lv}!`, '#67e8f9');
-  }
-}
-
-// Drag-to-aim listeners on skill buttons
+// Drag-to-aim listeners
 document.querySelectorAll('.skill-btn').forEach(btn => {
   const idx = Number(btn.dataset.idx);
   btn.addEventListener('pointerdown', (e) => {
-    if (gameOver || skills[idx].timer > 0) return;
+    const sk = activeSlots[idx];
+    if (gameOver || paused || !sk || sk.timer > 0) return;
     e.preventDefault();
     btn.setPointerCapture(e.pointerId);
     btn.classList.add('aiming');
     aimState.activeIdx = idx;
-    aimState.startX = e.clientX;
-    aimState.startY = e.clientY;
-    aimState.curX = e.clientX;
-    aimState.curY = e.clientY;
+    aimState.startX = e.clientX; aimState.startY = e.clientY;
+    aimState.curX = e.clientX; aimState.curY = e.clientY;
     aimState.valid = true;
   });
-
   btn.addEventListener('pointermove', (e) => {
     if (aimState.activeIdx !== idx || !aimState.valid) return;
-    aimState.curX = e.clientX;
-    aimState.curY = e.clientY;
+    aimState.curX = e.clientX; aimState.curY = e.clientY;
   });
-
-  const finishAim = (e, shouldCast) => {
+  const finishAim = (shouldCast) => {
     if (aimState.activeIdx !== idx) return;
     btn.classList.remove('aiming');
-    if (shouldCast && aimState.valid) {
-      castSkillAt(idx, aimState.worldAimX, aimState.worldAimY);
-    }
-    aimState.activeIdx = null;
-    aimState.valid = false;
+    if (shouldCast && aimState.valid) castSkillAt(idx, aimState.worldAimX, aimState.worldAimY);
+    aimState.activeIdx = null; aimState.valid = false;
   };
-
-  btn.addEventListener('pointerup', (e) => finishAim(e, true));
-  btn.addEventListener('pointercancel', (e) => finishAim(e, false));
+  btn.addEventListener('pointerup', () => finishAim(true));
+  btn.addEventListener('pointercancel', () => finishAim(false));
 });
 
-// Touch joystick on left side of canvas
+// Touch joystick
 canvas.addEventListener('pointerdown', (e) => {
-  if (gameOver) return;
+  if (gameOver || paused) return;
   if (e.clientX < W * 0.45 && moveJoy.id === null) {
-    moveJoy.active = true;
-    moveJoy.id = e.pointerId;
-    moveJoy.originX = e.clientX;
-    moveJoy.originY = e.clientY;
-    moveJoy.curX = e.clientX;
-    moveJoy.curY = e.clientY;
+    moveJoy.active = true; moveJoy.id = e.pointerId;
+    moveJoy.originX = e.clientX; moveJoy.originY = e.clientY;
+    moveJoy.curX = e.clientX; moveJoy.curY = e.clientY;
   }
 });
 canvas.addEventListener('pointermove', (e) => {
   if (moveJoy.active && e.pointerId === moveJoy.id) {
-    moveJoy.curX = e.clientX;
-    moveJoy.curY = e.clientY;
-    const dx = moveJoy.curX - moveJoy.originX;
-    const dy = moveJoy.curY - moveJoy.originY;
-    const maxR = 48;
-    const dist = Math.hypot(dx, dy);
+    const dx = e.clientX - moveJoy.originX, dy = e.clientY - moveJoy.originY;
+    const maxR = 48, dist = Math.hypot(dx, dy);
     if (dist > 6) {
-      const clamped = Math.min(dist, maxR);
-      moveJoy.dx = (dx / dist) * (clamped / maxR);
-      moveJoy.dy = (dy / dist) * (clamped / maxR);
-    } else {
-      moveJoy.dx = 0; moveJoy.dy = 0;
-    }
+      const c = Math.min(dist, maxR);
+      moveJoy.dx = (dx / dist) * (c / maxR);
+      moveJoy.dy = (dy / dist) * (c / maxR);
+    } else { moveJoy.dx = 0; moveJoy.dy = 0; }
   }
 });
 const releaseJoy = (e) => {
@@ -446,73 +789,56 @@ canvas.addEventListener('pointerup', releaseJoy);
 canvas.addEventListener('pointercancel', releaseJoy);
 
 function update(dt) {
-  if (gameOver) return;
+  if (gameOver || paused) return;
+  const gdt = dt * (aimState.activeIdx !== null ? 0.35 : 1.0);
 
-  // หน่วงเวลาเล็กน้อยตอนกำลังลากเล็งสกิล (Soft Slow-Mo)
-  const timeScale = aimState.activeIdx !== null ? 0.35 : 1.0;
-  const gdt = dt * timeScale;
-
-  // Cooldowns
-  for (const sk of skills) {
-    if (sk.timer > 0) sk.timer = Math.max(0, sk.timer - dt);
+  for (const sk of activeSlots) {
+    if (sk && sk.timer > 0) sk.timer = Math.max(0, sk.timer - dt);
   }
   if (portalCooldown > 0) portalCooldown -= dt;
 
-  // Movement input
-  let mx = moveJoy.dx;
-  let my = moveJoy.dy;
+  let mx = moveJoy.dx, my = moveJoy.dy;
   if (keys['w'] || keys['arrowup']) my -= 1;
   if (keys['s'] || keys['arrowdown']) my += 1;
   if (keys['a'] || keys['arrowleft']) mx -= 1;
   if (keys['d'] || keys['arrowright']) mx += 1;
-
   const mLen = Math.hypot(mx, my);
   if (mLen > 0) {
-    const nx = mx / Math.max(1, mLen);
-    const ny = my / Math.max(1, mLen);
-    player.x += nx * player.speed * gdt;
-    player.y += ny * player.speed * gdt;
-    player.facingX = nx;
-    player.facingY = ny;
+    const nx = mx / Math.max(1, mLen), ny = my / Math.max(1, mLen);
+    player.x += nx * getSpeed() * gdt;
+    player.y += ny * getSpeed() * gdt;
+    player.facingX = nx; player.facingY = ny;
   }
   resolveTreeCollisions(player);
   checkStealth();
 
-  // Portals
   if (portalCooldown <= 0) {
     for (const p of portals) {
       if (Math.hypot(player.x - p.x, player.y - p.y) < p.r + player.r * 0.5) {
-        player.x = p.toX;
-        player.y = p.toY;
-        portalCooldown = 1.4;
+        player.x = p.toX; player.y = p.toY; portalCooldown = 1.4;
         addFloatingText(player.x, player.y - 24, 'WARP!', p.color);
         break;
       }
     }
   }
 
-  // Update world aim target when dragging skill button
-  const camX = player.x - W / 2;
-  const camY = player.y - H / 2;
-  if (aimState.activeIdx !== null) {
-    const sk = skills[aimState.activeIdx];
-    const dragDx = aimState.curX - aimState.startX;
-    const dragDy = aimState.curY - aimState.startY;
+  if (aimState.activeIdx !== null && activeSlots[aimState.activeIdx]) {
+    const sk = activeSlots[aimState.activeIdx];
+    const dragDx = aimState.curX - aimState.startX, dragDy = aimState.curY - aimState.startY;
     const dragDist = Math.hypot(dragDx, dragDy);
     if (dragDist > 8) {
-      const dirX = dragDx / dragDist;
-      const dirY = dragDy / dragDist;
       const reach = Math.min(sk.range, Math.max(40, dragDist * 2.2));
-      aimState.worldAimX = player.x + dirX * reach;
-      aimState.worldAimY = player.y + dirY * reach;
+      aimState.worldAimX = player.x + (dragDx / dragDist) * reach;
+      aimState.worldAimY = player.y + (dragDy / dragDist) * reach;
     } else {
       aimState.worldAimX = player.x + (player.facingX || 1) * Math.min(sk.range, 140);
       aimState.worldAimY = player.y + (player.facingY || 0) * Math.min(sk.range, 140);
     }
   }
 
-  // Auto basic attack toward nearest visible monster
+  // Auto attack
   player.autoTimer -= gdt;
+  const keen = getPassiveStars('keen');
   if (player.autoTimer <= 0) {
     let nearest = null, bestD = player.autoRange;
     for (const m of monsters) {
@@ -520,25 +846,24 @@ function update(dt) {
       if (d < bestD) { bestD = d; nearest = m; }
     }
     if (nearest) {
-      const ang = Math.atan2(nearest.y - player.y, nearest.x - player.x);
-      projectiles.push({
-        x: player.x + Math.cos(ang) * 16,
-        y: player.y + Math.sin(ang) * 16,
-        vx: Math.cos(ang) * 470,
-        vy: Math.sin(ang) * 470,
-        r: 5, dmg: player.autoDmg, color: '#e2e8f0', life: 0.55, pierce: 1, hitSet: new Set()
-      });
-      player.autoTimer = player.autoCd;
+      const baseAng = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+      const count = hasRelic('orb') ? 2 : 1;
+      const dmg = player.baseAutoDmg * (1 + keen * 0.18) * (hasRelic('orb') ? 1.2 : 1);
+      for (let i = 0; i < count; i++) {
+        const ang = baseAng + (i - (count - 1) / 2) * 0.12;
+        projectiles.push({
+          x: player.x + Math.cos(ang) * 16, y: player.y + Math.sin(ang) * 16,
+          vx: Math.cos(ang) * 480, vy: Math.sin(ang) * 480,
+          r: 5, dmg, color: '#e2e8f0', life: 0.55, pierce: 1, hitSet: new Set()
+        });
+      }
+      player.autoTimer = player.baseAutoCd / (1 + keen * 0.18);
     }
   }
 
-  // Projectiles
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
-    p.x += p.vx * gdt;
-    p.y += p.vy * gdt;
-    p.life -= gdt;
-
+    p.x += p.vx * gdt; p.y += p.vy * gdt; p.life -= gdt;
     let remove = p.life <= 0;
     if (!remove) {
       for (const m of monsters) {
@@ -554,85 +879,81 @@ function update(dt) {
     if (remove) projectiles.splice(i, 1);
   }
 
-  // Monsters AI
   for (let i = monsters.length - 1; i >= 0; i--) {
     const m = monsters[i];
     if (m.hitFlash > 0) m.hitFlash -= gdt;
     if (m.atkTimer > 0) m.atkTimer -= gdt;
+    m.x += m.kbX * gdt; m.y += m.kbY * gdt;
+    m.kbX *= Math.pow(0.04, gdt); m.kbY *= Math.pow(0.04, gdt);
 
-    // Knockback decay
-    m.x += m.kbX * gdt;
-    m.y += m.kbY * gdt;
-    m.kbX *= Math.pow(0.04, gdt);
-    m.kbY *= Math.pow(0.04, gdt);
-
-    const dx = player.x - m.x;
-    const dy = player.y - m.y;
+    const dx = player.x - m.x, dy = player.y - m.y;
     const dist = Math.hypot(dx, dy) || 1;
-
-    // หยุดไล่ถ้าผู้เล่นซ่อนอยู่ในพุ่มไม้และไม่ได้อยู่ประชิดตัวมาก
-    const canSeePlayer = !player.stealthed || dist < 75;
-    if (canSeePlayer && dist < m.aggroRange && dist > m.r + player.r + 4) {
+    const canSee = !player.stealthed || dist < 75;
+    if (canSee && dist < m.aggroRange && dist > m.r + player.r + 4) {
       m.x += (dx / dist) * m.speed * gdt;
       m.y += (dy / dist) * m.speed * gdt;
     }
-
-    // Monster melee attack
     if (dist <= m.r + player.r + 10 && m.atkTimer <= 0) {
       m.atkTimer = m.atkCd;
-      player.hp = Math.max(0, player.hp - m.dmg);
-      addFloatingText(player.x, player.y - 20, `-${m.dmg}`, '#ff6b6b');
+      const taken = Math.max(1, Math.round(m.dmg * getDmgTakenMult()));
+      player.hp = Math.max(0, player.hp - taken);
+      addFloatingText(player.x, player.y - 20, `-${taken}`, '#ff6b6b');
       if (player.hp <= 0) {
         gameOver = true;
-        document.getElementById('summary-text').textContent = `เลเวล ${player.lv} • กำจัดมอนสเตอร์ได้ ${kills} ตัว`;
+        document.getElementById('summary-text').textContent = `${player.className} • เลเวล ${player.lv} • กำจัด ${kills} ตัว`;
         document.getElementById('game-over').classList.add('show');
       }
     }
-
     resolveTreeCollisions(m);
-
     if (m.hp <= 0) {
       kills += 1;
+      const vamp = getPassiveStars('vamp');
+      if (vamp > 0) player.hp = Math.min(player.maxHp, player.hp + vamp * 5);
+      if (kills % 6 === 0) {
+        rerolls += 1;
+        addFloatingText(player.x, player.y - 34, '+1 รีโรล!', '#a7f3d0');
+      }
       gainExp(m.expValue);
       monsters.splice(i, 1);
       spawnMonster();
     }
   }
 
-  // Effects & floating text
   for (let i = effects.length - 1; i >= 0; i--) {
     effects[i].life -= gdt;
     if (effects[i].life <= 0) effects.splice(i, 1);
   }
   for (let i = floatingTexts.length - 1; i >= 0; i--) {
-    const ft = floatingTexts[i];
-    ft.y += ft.vy * gdt;
-    ft.life -= dt;
-    if (ft.life <= 0) floatingTexts.splice(i, 1);
+    floatingTexts[i].y += floatingTexts[i].vy * gdt;
+    floatingTexts[i].life -= dt;
+    if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
   }
 
-  // Sync HUD
+  // HUD
+  document.getElementById('lv-text').textContent = player.lv;
   document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
   document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
   document.getElementById('exp-text').textContent = `${Math.floor(player.exp)} / ${player.nextExp}`;
   document.getElementById('exp-bar').style.width = `${(player.exp / player.nextExp) * 100}%`;
-  document.getElementById('stats-sub').textContent = `Kills: ${kills} • Auto Dmg: ${player.autoDmg}`;
+  document.getElementById('stats-sub').textContent = `Kills: ${kills} • รีโรล: ${rerolls} • Relic: ${relics.length}`;
 
   const badge = document.getElementById('status-badge');
   badge.className = 'badge';
   if (aimState.activeIdx !== null) {
     badge.classList.add('slowed');
-    badge.textContent = `กำลังเล็งสกิล (หน่วงเวลา) • Lv.${player.lv}`;
+    badge.textContent = `กำลังเล็งสกิล (หน่วงเวลา)`;
   } else if (player.stealthed) {
     badge.classList.add('stealthed');
-    badge.textContent = `ซ่อนตัวในพุ่มไม้ • Lv.${player.lv}`;
+    badge.textContent = `ซ่อนตัวในพุ่มไม้`;
   } else {
-    badge.textContent = `นักเวทผจญภัย (Lv.${player.lv})`;
+    if (player.classTier === 3) badge.classList.add('tier3');
+    if (player.classTier === 4) badge.classList.add('tier4');
+    badge.textContent = player.className;
   }
 
-  skills.forEach((sk, idx) => {
+  activeSlots.forEach((sk, idx) => {
     const el = document.getElementById(`cd-${idx}`);
-    if (sk.timer > 0) {
+    if (sk && sk.timer > 0) {
       el.classList.add('on-cd');
       el.textContent = sk.timer.toFixed(1);
     } else {
@@ -644,172 +965,100 @@ function update(dt) {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  const camX = player.x - W / 2;
-  const camY = player.y - H / 2;
-
   ctx.save();
-  ctx.translate(-camX, -camY);
+  ctx.translate(-(player.x - W / 2), -(player.y - H / 2));
 
-  // Dark forest ground & subtle grid
   ctx.fillStyle = '#0d1412';
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
-  ctx.lineWidth = 1;
-  for (let gx = 0; gx <= WORLD_W; gx += 120) {
-    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_H); ctx.stroke();
-  }
-  for (let gy = 0; gy <= WORLD_H; gy += 120) {
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_W, gy); ctx.stroke();
-  }
+  for (let gx = 0; gx <= WORLD_W; gx += 120) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_H); ctx.stroke(); }
+  for (let gy = 0; gy <= WORLD_H; gy += 120) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_W, gy); ctx.stroke(); }
 
-  // Portals
   for (const p of portals) {
-    ctx.save();
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-    ctx.fill();
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
+    ctx.strokeStyle = p.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)'; ctx.fill();
+    ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(p.label, p.x, p.y - p.r - 8);
-    ctx.restore();
   }
 
-  // Skill aim preview on ground
-  if (aimState.activeIdx !== null) {
-    const sk = skills[aimState.activeIdx];
+  if (aimState.activeIdx !== null && activeSlots[aimState.activeIdx]) {
+    const sk = activeSlots[aimState.activeIdx];
     ctx.save();
     ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
     ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, sk.range, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(player.x, player.y, sk.range, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-
-    if (sk.id === 'nova') {
-      ctx.fillStyle = 'rgba(248, 113, 113, 0.18)';
-      ctx.strokeStyle = '#f87171';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(aimState.worldAimX, aimState.worldAimY, sk.radius, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+    if (sk.id === 'nova' || sk.id === 'cleave') {
+      const cx = sk.id === 'cleave' ? player.x : aimState.worldAimX;
+      const cy = sk.id === 'cleave' ? player.y : aimState.worldAimY;
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.18)'; ctx.strokeStyle = sk.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, sk.radius * (1 + (sk.stars - 1) * 0.18), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else {
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(aimState.worldAimX, aimState.worldAimY);
-      ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(player.x, player.y); ctx.lineTo(aimState.worldAimX, aimState.worldAimY); ctx.stroke();
       ctx.fillStyle = '#fbbf24';
-      ctx.beginPath();
-      ctx.arc(aimState.worldAimX, aimState.worldAimY, 7, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(aimState.worldAimX, aimState.worldAimY, 7, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
 
-  // Y-sorted renderables (player, monsters, trees)
   const renderList = [];
   renderList.push({ y: player.y, draw: () => {
     ctx.save();
     ctx.globalAlpha = player.stealthed ? 0.42 : 1;
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
     ctx.beginPath(); ctx.ellipse(player.x, player.y + 12, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#6366f1';
+    const ringColor = player.classTier === 4 ? '#facc15' : player.classTier === 3 ? '#c084fc' : '#6366f1';
+    ctx.fillStyle = ringColor;
     ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
   }});
-
   for (const m of monsters) {
     renderList.push({ y: m.y, draw: () => {
       ctx.fillStyle = 'rgba(0,0,0,0.4)';
       ctx.beginPath(); ctx.ellipse(m.x, m.y + 11, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
-
       ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : '#dc2626';
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-
-      // Mini HP bar
       const bw = 32;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw, 5);
-      ctx.fillStyle = '#f87171';
-      ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw * Math.max(0, m.hp / m.maxHp), 5);
+      ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw, 5);
+      ctx.fillStyle = '#f87171'; ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw * Math.max(0, m.hp / m.maxHp), 5);
     }});
   }
-
   for (const t of trees) {
     renderList.push({ y: t.y, draw: () => {
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.beginPath(); ctx.ellipse(t.x, t.y + 16, t.r * 0.9, t.r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = '#14261d';
-      ctx.beginPath(); ctx.arc(t.x, t.y - 12, t.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#14261d'; ctx.beginPath(); ctx.arc(t.x, t.y - 12, t.r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#234232'; ctx.lineWidth = 2; ctx.stroke();
     }});
   }
-
   renderList.sort((a, b) => a.y - b.y).forEach(item => item.draw());
 
-  // Bushes (drawn above ground entities for stealth feel)
   for (const b of bushes) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(16, 68, 46, 0.72)';
-    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, Math.PI * 2);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
+    ctx.fillStyle = 'rgba(16, 68, 46, 0.72)'; ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
-
-  // Projectiles
   for (const p of projectiles) {
-    ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
   }
-
-  // Effects
   for (const ef of effects) {
     const prog = 1 - ef.life / ef.maxLife;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - prog);
-    ctx.strokeStyle = ef.color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(ef.x, ef.y, ef.r * (0.35 + prog * 0.65), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - prog); ctx.strokeStyle = ef.color; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(ef.x, ef.y, ef.r * (0.35 + prog * 0.65), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
   }
-
-  // Floating damage texts
   for (const ft of floatingTexts) {
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, ft.life * 1.6);
-    ctx.fillStyle = ft.color;
-    ctx.font = 'bold 14px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, ft.life * 1.6); ctx.fillStyle = ft.color;
+    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
   }
-
   ctx.restore();
 
-  // Virtual joystick visual
   if (moveJoy.active) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(moveJoy.originX, moveJoy.originY, 48, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = 'rgba(99, 102, 241, 0.55)';
     ctx.beginPath(); ctx.arc(moveJoy.originX + moveJoy.dx * 48, moveJoy.originY + moveJoy.dy * 48, 18, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
   }
 }
 
