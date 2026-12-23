@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Shadow Veil: Dark Forest Royale — Step 2</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: #07090d;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: #e8ecf4;
+  }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+  #hud-top {
+    position: fixed; top: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; gap: 12px; z-index: 10;
+  }
+  .panel {
+    background: rgba(12, 16, 24, 0.78);
+    border: 1px solid rgba(155, 175, 215, 0.22);
+    backdrop-filter: blur(8px);
+    border-radius: 12px; padding: 10px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .stat-title { font-size: 12px; letter-spacing: 0.5px; color: #9fb0cc; font-weight: 700; }
+  .bar-wrap { width: 190px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .hp-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #c92a2a, #ff6b6b); transition: width 0.12s linear; }
+  .exp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1971c2, #4dabf7); transition: width 0.12s linear; }
+  .sub-text { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700;
+    background: rgba(99, 102, 241, 0.22); color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.4); margin-bottom: 4px;
+  }
+  .badge.stealthed {
+    background: rgba(16, 185, 129, 0.24); color: #a7f3d0;
+    border-color: rgba(52, 211, 153, 0.5);
+  }
+  .badge.slowed {
+    background: rgba(245, 158, 11, 0.25); color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.55);
+  }
+
+  /* Passive Slots (Bottom Left) */
+  #passive-dock {
+    position: fixed; bottom: 18px; left: 170px;
+    display: flex; gap: 8px; z-index: 12; pointer-events: none;
+  }
+  .passive-slot {
+    width: 52px; height: 52px; border-radius: 12px;
+    background: rgba(14, 19, 29, 0.82);
+    border: 1px dashed rgba(148, 163, 184, 0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: #94a3b8; text-align: center; padding: 3px;
+  }
+  .passive-slot.active {
+    border: 1px solid rgba(250, 204, 21, 0.6);
+    background: rgba(30, 27, 46, 0.88);
+    color: #fef08a;
+  }
+
+  /* Active Skill Drag Buttons (Bottom Right) */
+  #skill-dock {
+    position: fixed; bottom: 20px; right: 20px;
+    display: flex; gap: 14px; z-index: 15; align-items: flex-end;
+  }
+  .skill-btn {
+    position: relative; width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(45, 55, 82, 0.92), rgba(14, 18, 28, 0.95));
+    border: 2px solid rgba(165, 180, 252, 0.55);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: grab; touch-action: none; transition: transform 0.08s ease, border-color 0.12s ease;
+  }
+  .skill-btn:active, .skill-btn.aiming {
+    transform: scale(1.07);
+    border-color: #fbbf24;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+  }
+  .skill-key {
+    position: absolute; top: -6px; right: -4px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1e293b; border: 1px solid #94a3b8;
+    font-size: 11px; font-weight: 800; color: #f8fafc;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .skill-name { font-size: 11px; font-weight: 700; color: #f1f5f9; text-align: center; line-height: 1.15; }
+  .cd-overlay {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: rgba(5, 7, 12, 0.78);
+    display: none; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; color: #fca5a5;
+  }
+  .cd-overlay.on-cd { display: flex; }
+
+  #game-over {
+    position: fixed; inset: 0; background: rgba(5, 7, 12, 0.82);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 30; text-align: center; gap: 14px;
+  }
+  #game-over.show { display: flex; }
+  button.restart-btn {
+    padding: 12px 24px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud-top">
+  <div class="panel">
+    <div id="status-badge" class="badge">นักเวทผจญภัย (Lv.1)</div>
+    <div class="stat-title">HP <span id="hp-text">120 / 120</span></div>
+    <div class="bar-wrap"><div id="hp-bar" class="hp-fill"></div></div>
+    <div class="stat-title" style="margin-top:6px;">EXP <span id="exp-text">0 / 100</span></div>
+    <div class="bar-wrap"><div id="exp-bar" class="exp-fill"></div></div>
+    <div id="stats-sub" class="sub-text">Kills: 0 • โจมตีปกติออโต้</div>
+  </div>
+  <div class="panel" style="text-align:right;">
+    <div class="stat-title">STEP 2 • DRAG-TO-AIM & AI MONSTERS</div>
+    <div class="sub-text">เดิน: WASD / ลูกศร หรือจอยซ้าย</div>
+    <div class="sub-text">ลากปุ่มสกิล (หรือกด Q / E / R) เพื่อเล็งปล่อย</div>
+    <div class="sub-text">เข้าพุ่มไม้เขียวเข้มเพื่อซ่อนตัวจากมอนสเตอร์</div>
+  </div>
+</div>
+
+<div id="passive-dock">
+  <div id="p-slot-0" class="passive-slot active">ฝีเท้าไว<br>+12% SPD</div>
+  <div id="p-slot-1" class="passive-slot">ช่องว่าง<br>Passive 2</div>
+  <div id="p-slot-2" class="passive-slot">ช่องว่าง<br>Passive 3</div>
+</div>
+
+<div id="skill-dock">
+  <div id="sbtn-0" class="skill-btn" data-idx="0">
+    <span class="skill-key">Q</span>
+    <span class="skill-name">Shadow<br>Bolt</span>
+    <div id="cd-0" class="cd-overlay"></div>
+  </div>
+  <div id="sbtn-1" class="skill-btn" data-idx="1">
+    <span class="skill-key">E</span>
+    <span class="skill-name">Crimson<br>Nova</span>
+    <div id="cd-1" class="cd-overlay"></div>
+  </div>
+  <div id="sbtn-2" class="skill-btn" data-idx="2">
+    <span class="skill-key">R</span>
+    <span class="skill-name">Blink<br>Step</span>
+    <div id="cd-2" class="cd-overlay"></div>
+  </div>
+</div>
+
+<div id="game-over">
+  <h2 style="margin:0; font-size:28px;">คุณพ่ายแพ้ในป่าเงา</h2>
+  <p id="summary-text" style="margin:0; color:#cbd5e1;">กำจัดมอนสเตอร์ได้ 0 ตัว</p>
+  <button class="restart-btn" onclick="resetGame()">เริ่มทดลองใหม่</button>
+</div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth;
+let H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+});
+
+const WORLD_W = 2400, WORLD_H = 1800;
+
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === 'q') triggerQuickSkill(0);
+  if (k === 'e') triggerQuickSkill(1);
+  if (k === 'r') triggerQuickSkill(2);
+});
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+const trees = [
+  { x: 450, y: 420, r: 34 }, { x: 820, y: 340, r: 38 }, { x: 1250, y: 480, r: 36 },
+  { x: 1680, y: 390, r: 40 }, { x: 2020, y: 620, r: 35 }, { x: 560, y: 920, r: 38 },
+  { x: 1020, y: 880, r: 42 }, { x: 1520, y: 960, r: 36 }, { x: 1920, y: 1180, r: 38 },
+  { x: 740, y: 1380, r: 35 }, { x: 1280, y: 1420, r: 40 }, { x: 1720, y: 1480, r: 34 }
+];
+
+const bushes = [
+  { x: 640, y: 540, rx: 85, ry: 55 },
+  { x: 1140, y: 660, rx: 95, ry: 58 },
+  { x: 1620, y: 680, rx: 90, ry: 55 },
+  { x: 880, y: 1140, rx: 95, ry: 60 },
+  { x: 1450, y: 1220, rx: 90, ry: 56 }
+];
+
+const portals = [
+  { x: 320, y: 300, r: 32, toX: 2050, toY: 1480, label: 'A1 → A2', color: '#38bdf8' },
+  { x: 2050, y: 1480, r: 32, toX: 320, toY: 300, label: 'A2 → A1', color: '#38bdf8' },
+  { x: 2060, y: 320, r: 32, toX: 360, yTo: 1460, toY: 1460, label: 'B1 → B2', color: '#c084fc' },
+  { x: 360, y: 1460, r: 32, toX: 2060, toY: 320, label: 'B2 → B1', color: '#c084fc' }
+];
+
+let player, monsters, projectiles, effects, floatingTexts, kills, gameOver, portalCooldown;
+
+const skills = [
+  { id: 'bolt', name: 'Shadow Bolt', cd: 2.2, timer: 0, range: 340, dmg: 38, color: '#60a5fa' },
+  { id: 'nova', name: 'Crimson Nova', cd: 4.5, timer: 0, range: 260, radius: 105, dmg: 52, color: '#f87171' },
+  { id: 'blink', name: 'Blink Step', cd: 3.6, timer: 0, range: 220, dmg: 34, color: '#c084fc' }
+];
+
+const aimState = {
+  activeIdx: null,
+  startX: 0, startY: 0,
+  curX: 0, curY: 0,
+  worldAimX: 0, worldAimY: 0,
+  valid: false
+};
+
+const moveJoy = { active: false, id: null, originX: 0, originY: 0, curX: 0, curY: 0, dx: 0, dy: 0 };
+
+function resetGame() {
+  player = {
+    x: 980, y: 720, r: 18,
+    hp: 120, maxHp: 120,
+    exp: 0, nextExp: 100, lv: 1,
+    speed: 235,
+    autoTimer: 0, autoCd: 0.75, autoRange: 270, autoDmg: 16,
+    stealthed: false,
+    facingX: 1, facingY: 0
+  };
+  skills.forEach(s => s.timer = 0);
+  monsters = [];
+  projectiles = [];
+  effects = [];
+  floatingTexts = [];
+  kills = 0;
+  portalCooldown = 0;
+  gameOver = false;
+  aimState.activeIdx = null;
+  document.getElementById('game-over').classList.remove('show');
+  for (let i = 0; i < 16; i++) spawnMonster();
+}
+
+function spawnMonster() {
+  let mx, my;
+  do {
+    mx = 160 + Math.random() * (WORLD_W - 320);
+    my = 160 + Math.random() * (WORLD_H - 320);
+  } while (Math.hypot(mx - player.x, my - player.y) < 340);
+
+  monsters.push({
+    x: mx, y: my, r: 17,
+    hp: 65, maxHp: 65,
+    speed: 118 + Math.random() * 28,
+    dmg: 11,
+    atkTimer: 0, atkCd: 1.15,
+    aggroRange: 330,
+    expValue: 32,
+    kbX: 0, kbY: 0,
+    hitFlash: 0
+  });
+}
+
+function addFloatingText(x, y, text, color = '#fff') {
+  floatingTexts.push({ x, y, text, color, life: 0.75, vy: -38 });
+}
+
+function checkStealth() {
+  player.stealthed = bushes.some(b => {
+    const nx = (player.x - b.x) / b.rx;
+    const ny = (player.y - b.y) / b.ry;
+    return nx * nx + ny * ny <= 1;
+  });
+}
+
+function resolveTreeCollisions(ent) {
+  for (const t of trees) {
+    const dx = ent.x - t.x;
+    const dy = ent.y - t.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = ent.r + t.r * 0.65;
+    if (dist > 0 && dist < minDist) {
+      const push = minDist - dist;
+      ent.x += (dx / dist) * push;
+      ent.y += (dy / dist) * push;
+    }
+  }
+  ent.x = Math.max(40, Math.min(WORLD_W - 40, ent.x));
+  ent.y = Math.max(40, Math.min(WORLD_H - 40, ent.y));
+}
+
+function castSkillAt(idx, targetWorldX, targetWorldY) {
+  if (gameOver) return;
+  const sk = skills[idx];
+  if (sk.timer > 0) return;
+
+  const dx = targetWorldX - player.x;
+  const dy = targetWorldY - player.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const dirX = dx / dist;
+  const dirY = dy / dist;
+
+  sk.timer = sk.cd;
+  player.stealthed = false; // ใช้สกิลแล้วเผยตัวชั่วคราว
+
+  if (sk.id === 'bolt') {
+    projectiles.push({
+      x: player.x + dirX * 22, y: player.y + dirY * 22,
+      vx: dirX * 620, vy: dirY * 620,
+      r: 8, dmg: sk.dmg, color: sk.color, life: 0.65, pierce: 2, hitSet: new Set()
+    });
+  } else if (sk.id === 'nova') {
+    const clampedDist = Math.min(dist, sk.range);
+    const cx = player.x + dirX * clampedDist;
+    const cy = player.y + dirY * clampedDist;
+    effects.push({ type: 'nova', x: cx, y: cy, r: sk.radius, life: 0.35, maxLife: 0.35, color: sk.color });
+    for (const m of monsters) {
+      const mdx = m.x - cx;
+      const mdy = m.y - cy;
+      const mdist = Math.hypot(mdx, mdy);
+      if (mdist <= sk.radius + m.r) {
+        damageMonster(m, sk.dmg, sk.color);
+        const pushDirX = (mdx / (mdist || 1));
+        const pushDirY = (mdy / (mdist || 1));
+        m.kbX += pushDirX * 260;
+        m.kbY += pushDirY * 260;
+      }
+    }
+  } else if (sk.id === 'blink') {
+    const oldX = player.x, oldY = player.y;
+    const jumpDist = Math.min(dist, sk.range);
+    player.x += dirX * jumpDist;
+    player.y += dirY * jumpDist;
+    resolveTreeCollisions(player);
+
+    effects.push({ type: 'blink', x: oldX, y: oldY, r: 78, life: 0.32, maxLife: 0.32, color: sk.color });
+    for (const m of monsters) {
+      if (Math.hypot(m.x - oldX, m.y - oldY) <= 78 + m.r) {
+        damageMonster(m, sk.dmg, sk.color);
+      }
+    }
+  }
+}
+
+function triggerQuickSkill(idx) {
+  const dirX = player.facingX || 1;
+  const dirY = player.facingY || 0;
+  const dist = skills[idx].id === 'nova' ? 160 : 220;
+  castSkillAt(idx, player.x + dirX * dist, player.y + dirY * dist);
+}
+
+function damageMonster(m, amount, color = '#fde047') {
+  m.hp -= amount;
+  m.hitFlash = 0.12;
+  addFloatingText(m.x, m.y - 18, `-${Math.round(amount)}`, color);
+}
+
+function gainExp(val) {
+  player.exp += val;
+  while (player.exp >= player.nextExp) {
+    player.exp -= player.nextExp;
+    player.lv += 1;
+    player.nextExp = Math.round(player.nextExp * 1.25);
+    player.maxHp += 15;
+    player.hp = Math.min(player.maxHp, player.hp + 25);
+    addFloatingText(player.x, player.y - 28, `LEVEL UP ${player.lv}!`, '#67e8f9');
+  }
+}
+
+// Drag-to-aim listeners on skill buttons
+document.querySelectorAll('.skill-btn').forEach(btn => {
+  const idx = Number(btn.dataset.idx);
+  btn.addEventListener('pointerdown', (e) => {
+    if (gameOver || skills[idx].timer > 0) return;
+    e.preventDefault();
+    btn.setPointerCapture(e.pointerId);
+    btn.classList.add('aiming');
+    aimState.activeIdx = idx;
+    aimState.startX = e.clientX;
+    aimState.startY = e.clientY;
+    aimState.curX = e.clientX;
+    aimState.curY = e.clientY;
+    aimState.valid = true;
+  });
+
+  btn.addEventListener('pointermove', (e) => {
+    if (aimState.activeIdx !== idx || !aimState.valid) return;
+    aimState.curX = e.clientX;
+    aimState.curY = e.clientY;
+  });
+
+  const finishAim = (e, shouldCast) => {
+    if (aimState.activeIdx !== idx) return;
+    btn.classList.remove('aiming');
+    if (shouldCast && aimState.valid) {
+      castSkillAt(idx, aimState.worldAimX, aimState.worldAimY);
+    }
+    aimState.activeIdx = null;
+    aimState.valid = false;
+  };
+
+  btn.addEventListener('pointerup', (e) => finishAim(e, true));
+  btn.addEventListener('pointercancel', (e) => finishAim(e, false));
+});
+
+// Touch joystick on left side of canvas
+canvas.addEventListener('pointerdown', (e) => {
+  if (gameOver) return;
+  if (e.clientX < W * 0.45 && moveJoy.id === null) {
+    moveJoy.active = true;
+    moveJoy.id = e.pointerId;
+    moveJoy.originX = e.clientX;
+    moveJoy.originY = e.clientY;
+    moveJoy.curX = e.clientX;
+    moveJoy.curY = e.clientY;
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (moveJoy.active && e.pointerId === moveJoy.id) {
+    moveJoy.curX = e.clientX;
+    moveJoy.curY = e.clientY;
+    const dx = moveJoy.curX - moveJoy.originX;
+    const dy = moveJoy.curY - moveJoy.originY;
+    const maxR = 48;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 6) {
+      const clamped = Math.min(dist, maxR);
+      moveJoy.dx = (dx / dist) * (clamped / maxR);
+      moveJoy.dy = (dy / dist) * (clamped / maxR);
+    } else {
+      moveJoy.dx = 0; moveJoy.dy = 0;
+    }
+  }
+});
+const releaseJoy = (e) => {
+  if (moveJoy.active && e.pointerId === moveJoy.id) {
+    moveJoy.active = false; moveJoy.id = null; moveJoy.dx = 0; moveJoy.dy = 0;
+  }
+};
+canvas.addEventListener('pointerup', releaseJoy);
+canvas.addEventListener('pointercancel', releaseJoy);
+
+function update(dt) {
+  if (gameOver) return;
+
+  // หน่วงเวลาเล็กน้อยตอนกำลังลากเล็งสกิล (Soft Slow-Mo)
+  const timeScale = aimState.activeIdx !== null ? 0.35 : 1.0;
+  const gdt = dt * timeScale;
+
+  // Cooldowns
+  for (const sk of skills) {
+    if (sk.timer > 0) sk.timer = Math.max(0, sk.timer - dt);
+  }
+  if (portalCooldown > 0) portalCooldown -= dt;
+
+  // Movement input
+  let mx = moveJoy.dx;
+  let my = moveJoy.dy;
+  if (keys['w'] || keys['arrowup']) my -= 1;
+  if (keys['s'] || keys['arrowdown']) my += 1;
+  if (keys['a'] || keys['arrowleft']) mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+
+  const mLen = Math.hypot(mx, my);
+  if (mLen > 0) {
+    const nx = mx / Math.max(1, mLen);
+    const ny = my / Math.max(1, mLen);
+    player.x += nx * player.speed * gdt;
+    player.y += ny * player.speed * gdt;
+    player.facingX = nx;
+    player.facingY = ny;
+  }
+  resolveTreeCollisions(player);
+  checkStealth();
+
+  // Portals
+  if (portalCooldown <= 0) {
+    for (const p of portals) {
+      if (Math.hypot(player.x - p.x, player.y - p.y) < p.r + player.r * 0.5) {
+        player.x = p.toX;
+        player.y = p.toY;
+        portalCooldown = 1.4;
+        addFloatingText(player.x, player.y - 24, 'WARP!', p.color);
+        break;
+      }
+    }
+  }
+
+  // Update world aim target when dragging skill button
+  const camX = player.x - W / 2;
+  const camY = player.y - H / 2;
+  if (aimState.activeIdx !== null) {
+    const sk = skills[aimState.activeIdx];
+    const dragDx = aimState.curX - aimState.startX;
+    const dragDy = aimState.curY - aimState.startY;
+    const dragDist = Math.hypot(dragDx, dragDy);
+    if (dragDist > 8) {
+      const dirX = dragDx / dragDist;
+      const dirY = dragDy / dragDist;
+      const reach = Math.min(sk.range, Math.max(40, dragDist * 2.2));
+      aimState.worldAimX = player.x + dirX * reach;
+      aimState.worldAimY = player.y + dirY * reach;
+    } else {
+      aimState.worldAimX = player.x + (player.facingX || 1) * Math.min(sk.range, 140);
+      aimState.worldAimY = player.y + (player.facingY || 0) * Math.min(sk.range, 140);
+    }
+  }
+
+  // Auto basic attack toward nearest visible monster
+  player.autoTimer -= gdt;
+  if (player.autoTimer <= 0) {
+    let nearest = null, bestD = player.autoRange;
+    for (const m of monsters) {
+      const d = Math.hypot(m.x - player.x, m.y - player.y);
+      if (d < bestD) { bestD = d; nearest = m; }
+    }
+    if (nearest) {
+      const ang = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+      projectiles.push({
+        x: player.x + Math.cos(ang) * 16,
+        y: player.y + Math.sin(ang) * 16,
+        vx: Math.cos(ang) * 470,
+        vy: Math.sin(ang) * 470,
+        r: 5, dmg: player.autoDmg, color: '#e2e8f0', life: 0.55, pierce: 1, hitSet: new Set()
+      });
+      player.autoTimer = player.autoCd;
+    }
+  }
+
+  // Projectiles
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.x += p.vx * gdt;
+    p.y += p.vy * gdt;
+    p.life -= gdt;
+
+    let remove = p.life <= 0;
+    if (!remove) {
+      for (const m of monsters) {
+        if (p.hitSet.has(m)) continue;
+        if (Math.hypot(m.x - p.x, m.y - p.y) < m.r + p.r) {
+          p.hitSet.add(m);
+          damageMonster(m, p.dmg, p.color);
+          p.pierce -= 1;
+          if (p.pierce <= 0) { remove = true; break; }
+        }
+      }
+    }
+    if (remove) projectiles.splice(i, 1);
+  }
+
+  // Monsters AI
+  for (let i = monsters.length - 1; i >= 0; i--) {
+    const m = monsters[i];
+    if (m.hitFlash > 0) m.hitFlash -= gdt;
+    if (m.atkTimer > 0) m.atkTimer -= gdt;
+
+    // Knockback decay
+    m.x += m.kbX * gdt;
+    m.y += m.kbY * gdt;
+    m.kbX *= Math.pow(0.04, gdt);
+    m.kbY *= Math.pow(0.04, gdt);
+
+    const dx = player.x - m.x;
+    const dy = player.y - m.y;
+    const dist = Math.hypot(dx, dy) || 1;
+
+    // หยุดไล่ถ้าผู้เล่นซ่อนอยู่ในพุ่มไม้และไม่ได้อยู่ประชิดตัวมาก
+    const canSeePlayer = !player.stealthed || dist < 75;
+    if (canSeePlayer && dist < m.aggroRange && dist > m.r + player.r + 4) {
+      m.x += (dx / dist) * m.speed * gdt;
+      m.y += (dy / dist) * m.speed * gdt;
+    }
+
+    // Monster melee attack
+    if (dist <= m.r + player.r + 10 && m.atkTimer <= 0) {
+      m.atkTimer = m.atkCd;
+      player.hp = Math.max(0, player.hp - m.dmg);
+      addFloatingText(player.x, player.y - 20, `-${m.dmg}`, '#ff6b6b');
+      if (player.hp <= 0) {
+        gameOver = true;
+        document.getElementById('summary-text').textContent = `เลเวล ${player.lv} • กำจัดมอนสเตอร์ได้ ${kills} ตัว`;
+        document.getElementById('game-over').classList.add('show');
+      }
+    }
+
+    resolveTreeCollisions(m);
+
+    if (m.hp <= 0) {
+      kills += 1;
+      gainExp(m.expValue);
+      monsters.splice(i, 1);
+      spawnMonster();
+    }
+  }
+
+  // Effects & floating text
+  for (let i = effects.length - 1; i >= 0; i--) {
+    effects[i].life -= gdt;
+    if (effects[i].life <= 0) effects.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.y += ft.vy * gdt;
+    ft.life -= dt;
+    if (ft.life <= 0) floatingTexts.splice(i, 1);
+  }
+
+  // Sync HUD
+  document.getElementById('hp-text').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+  document.getElementById('hp-bar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+  document.getElementById('exp-text').textContent = `${Math.floor(player.exp)} / ${player.nextExp}`;
+  document.getElementById('exp-bar').style.width = `${(player.exp / player.nextExp) * 100}%`;
+  document.getElementById('stats-sub').textContent = `Kills: ${kills} • Auto Dmg: ${player.autoDmg}`;
+
+  const badge = document.getElementById('status-badge');
+  badge.className = 'badge';
+  if (aimState.activeIdx !== null) {
+    badge.classList.add('slowed');
+    badge.textContent = `กำลังเล็งสกิล (หน่วงเวลา) • Lv.${player.lv}`;
+  } else if (player.stealthed) {
+    badge.classList.add('stealthed');
+    badge.textContent = `ซ่อนตัวในพุ่มไม้ • Lv.${player.lv}`;
+  } else {
+    badge.textContent = `นักเวทผจญภัย (Lv.${player.lv})`;
+  }
+
+  skills.forEach((sk, idx) => {
+    const el = document.getElementById(`cd-${idx}`);
+    if (sk.timer > 0) {
+      el.classList.add('on-cd');
+      el.textContent = sk.timer.toFixed(1);
+    } else {
+      el.classList.remove('on-cd');
+      el.textContent = '';
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const camX = player.x - W / 2;
+  const camY = player.y - H / 2;
+
+  ctx.save();
+  ctx.translate(-camX, -camY);
+
+  // Dark forest ground & subtle grid
+  ctx.fillStyle = '#0d1412';
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx <= WORLD_W; gx += 120) {
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, WORLD_H); ctx.stroke();
+  }
+  for (let gy = 0; gy <= WORLD_H; gy += 120) {
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(WORLD_W, gy); ctx.stroke();
+  }
+
+  // Portals
+  for (const p of portals) {
+    ctx.save();
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fill();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.label, p.x, p.y - p.r - 8);
+    ctx.restore();
+  }
+
+  // Skill aim preview on ground
+  if (aimState.activeIdx !== null) {
+    const sk = skills[aimState.activeIdx];
+    ctx.save();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, sk.range, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (sk.id === 'nova') {
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.18)';
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(aimState.worldAimX, aimState.worldAimY, sk.radius, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y);
+      ctx.lineTo(aimState.worldAimX, aimState.worldAimY);
+      ctx.stroke();
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(aimState.worldAimX, aimState.worldAimY, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Y-sorted renderables (player, monsters, trees)
+  const renderList = [];
+  renderList.push({ y: player.y, draw: () => {
+    ctx.save();
+    ctx.globalAlpha = player.stealthed ? 0.42 : 1;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(player.x, player.y + 12, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#6366f1';
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+  }});
+
+  for (const m of monsters) {
+    renderList.push({ y: m.y, draw: () => {
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(m.x, m.y + 11, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = m.hitFlash > 0 ? '#ffffff' : '#dc2626';
+      ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+
+      // Mini HP bar
+      const bw = 32;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw, 5);
+      ctx.fillStyle = '#f87171';
+      ctx.fillRect(m.x - bw / 2, m.y - m.r - 11, bw * Math.max(0, m.hp / m.maxHp), 5);
+    }});
+  }
+
+  for (const t of trees) {
+    renderList.push({ y: t.y, draw: () => {
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath(); ctx.ellipse(t.x, t.y + 16, t.r * 0.9, t.r * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#14261d';
+      ctx.beginPath(); ctx.arc(t.x, t.y - 12, t.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#234232'; ctx.lineWidth = 2; ctx.stroke();
+    }});
+  }
+
+  renderList.sort((a, b) => a.y - b.y).forEach(item => item.draw());
+
+  // Bushes (drawn above ground entities for stealth feel)
+  for (const b of bushes) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(16, 68, 46, 0.72)';
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, b.rx, b.ry, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Projectiles
+  for (const p of projectiles) {
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Effects
+  for (const ef of effects) {
+    const prog = 1 - ef.life / ef.maxLife;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - prog);
+    ctx.strokeStyle = ef.color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(ef.x, ef.y, ef.r * (0.35 + prog * 0.65), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Floating damage texts
+  for (const ft of floatingTexts) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, ft.life * 1.6);
+    ctx.fillStyle = ft.color;
+    ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  }
+
+  ctx.restore();
+
+  // Virtual joystick visual
+  if (moveJoy.active) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(moveJoy.originX, moveJoy.originY, 48, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(99, 102, 241, 0.55)';
+    ctx.beginPath(); ctx.arc(moveJoy.originX + moveJoy.dx * 48, moveJoy.originY + moveJoy.dy * 48, 18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+let lastTime = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+resetGame();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
